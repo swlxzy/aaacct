@@ -1,0 +1,316 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xerithh — AniList Archive</title>
+<style>
+:root {
+  --bg:#090909; --panel:#121212; --panel2:#191919;
+  --red:#b5122b; --text:#eee; --muted:#888;
+  --border:#292929;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:Inter,system-ui,Arial,sans-serif;
+}
+header{
+  padding:38px 7%;border-bottom:1px solid var(--border);
+  background:linear-gradient(120deg,#18070b,#090909 65%);
+}
+.brand{color:#d51b3b;font-size:12px;letter-spacing:4px;font-weight:800}
+h1{margin:10px 0 5px;font-size:clamp(30px,6vw,54px)}
+.subtitle{color:var(--muted)}
+main{max-width:1250px;margin:auto;padding:30px 5%}
+button,input,select{
+  background:var(--panel2);color:var(--text);
+  border:1px solid var(--border);padding:11px 14px;
+  border-radius:8px;font:inherit;
+}
+button{cursor:pointer;background:#8e1027;border:0;font-weight:700}
+button:hover{background:#b5122b}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:25px}
+input{flex:1;min-width:180px}
+.profile{
+  display:flex;gap:22px;align-items:center;
+  background:var(--panel);padding:22px;border-radius:14px;
+  border:1px solid var(--border);margin-bottom:22px;
+}
+.avatar{width:90px;height:90px;border-radius:50%;object-fit:cover;background:#222}
+.profile h2{margin:0 0 5px}
+.profile a{color:#e34a64;text-decoration:none}
+.stats{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+  gap:12px;margin:20px 0;
+}
+.stat,.panel{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:12px;padding:18px;
+}
+.stat small{color:var(--muted);display:block;margin-bottom:8px}
+.stat strong{font-size:25px}
+.columns{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+h3{margin-top:0}
+.barrow{margin:13px 0}
+.barlabel{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
+.bar{height:7px;background:#292929;border-radius:10px;overflow:hidden}
+.bar span{display:block;height:100%;background:var(--red);border-radius:10px}
+.list-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:30px 0 15px}
+.anime-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:14px;
+}
+.anime{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:10px;overflow:hidden;min-width:0;
+}
+.anime img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;background:#222}
+.anime-info{padding:10px}
+.anime-title{font-size:13px;font-weight:700;line-height:1.4}
+.anime-meta{font-size:11px;color:var(--muted);margin-top:7px}
+.score{color:#f0526d;font-weight:800}
+.tag{
+  display:inline-block;padding:5px 9px;margin:3px;
+  border-radius:20px;background:#281016;color:#e76b80;font-size:12px;
+}
+#status{color:var(--muted);margin:15px 0}
+#error{color:#ff657e}
+footer{text-align:center;color:#555;padding:35px;font-size:12px}
+@media(max-width:650px){.columns{grid-template-columns:1fr}.profile{align-items:flex-start}.avatar{width:65px;height:65px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">ANILIST DATA ARCHIVE</div>
+  <h1>XERITHH<span style="color:#b5122b">.</span></h1>
+  <div class="subtitle">Personal anime database · Powered by AniList</div>
+</header>
+
+<main>
+  <div class="controls">
+    <input id="username" value="Xerithh" placeholder="AniList kullanıcı adı">
+    <button id="load">PROFİLİ YÜKLE</button>
+  </div>
+
+  <div id="status">Profil verileri bekleniyor...</div>
+  <div id="error"></div>
+
+  <section id="content" hidden>
+    <div class="profile">
+      <img class="avatar" id="avatar" alt="Avatar">
+      <div>
+        <h2 id="name"></h2>
+        <div class="subtitle" id="joined"></div>
+        <p><a id="profileLink" target="_blank" rel="noopener">AniList profilini aç ↗</a></p>
+      </div>
+    </div>
+
+    <div class="stats" id="stats"></div>
+
+    <div class="columns">
+      <div class="panel">
+        <h3>Tür dağılımı</h3>
+        <div id="genres"></div>
+      </div>
+      <div class="panel">
+        <h3>Format dağılımı</h3>
+        <div id="formats"></div>
+      </div>
+    </div>
+
+    <div class="list-head">
+      <h2>Anime arşivi</h2>
+      <div class="controls" style="margin:0">
+        <select id="filter">
+          <option value="ALL">Tüm listeler</option>
+          <option value="COMPLETED">Completed</option>
+          <option value="CURRENT">Watching</option>
+          <option value="PLANNING">Planning</option>
+          <option value="PAUSED">Paused</option>
+          <option value="DROPPED">Dropped</option>
+          <option value="REPEATING">Rewatching</option>
+        </select>
+        <input id="search" placeholder="Anime ara...">
+      </div>
+    </div>
+    <div id="animeGrid" class="anime-grid"></div>
+  </section>
+</main>
+
+<footer>Unofficial AniList profile viewer · Data provided by AniList API</footer>
+
+<script>
+const API = "https://graphql.anilist.co";
+
+const QUERY = `
+query ($name: String) {
+  User(name: $name) {
+    id
+    name
+    siteUrl
+    createdAt
+    avatar { large }
+    statistics {
+      anime {
+        count
+        meanScore
+        minutesWatched
+        episodesWatched
+        genres(limit: 8) { genre count }
+        formats(limit: 8) { format count }
+      }
+    }
+  }
+  MediaListCollection(userName: $name, type: ANIME) {
+    lists {
+      name
+      status
+      entries {
+        score
+        status
+        progress
+        repeat
+        media {
+          id
+          title { romaji english }
+          format
+          episodes
+          coverImage { large }
+          siteUrl
+        }
+      }
+    }
+  }
+}`;
+
+let allAnime = [];
+
+const $ = id => document.getElementById(id);
+const number = n => Number(n || 0).toLocaleString("tr-TR");
+const hours = minutes => (minutes / 60).toFixed(1);
+
+async function loadProfile() {
+  const username = $("username").value.trim();
+  if (!username) return;
+
+  $("status").textContent = "AniList verileri çekiliyor...";
+  $("error").textContent = "";
+  $("content").hidden = true;
+  $("load").disabled = true;
+
+  try {
+    const response = await fetch(API, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify({
+        query: QUERY,
+        variables: { name: username }
+      })
+    });
+
+    const result = await response.json();
+    if (!response.ok || result.errors) {
+      throw new Error(result.errors?.[0]?.message || `API hatası: ${response.status}`);
+    }
+
+    const user = result.data.User;
+    if (!user) throw new Error("Kullanıcı bulunamadı.");
+
+    const stats = user.statistics.anime;
+    allAnime = result.data.MediaListCollection.lists
+      .flatMap(list => list.entries)
+      .filter(entry => entry.media)
+      .sort((a,b) => a.media.title.romaji.localeCompare(b.media.title.romaji));
+
+    $("avatar").src = user.avatar.large;
+    $("name").textContent = user.name;
+    $("joined").textContent =
+      "Üyelik: " + new Date(user.createdAt * 1000).toLocaleDateString("tr-TR");
+    $("profileLink").href = user.siteUrl;
+
+    $("stats").innerHTML = [
+      ["Anime sayısı", number(stats.count)],
+      ["İzlenen bölüm", number(stats.episodesWatched)],
+      ["İzleme süresi", hours(stats.minutesWatched) + " saat"],
+      ["Ortalama puan", Number(stats.meanScore).toFixed(2) + " / 100"],
+      ["Toplam gün", (stats.minutesWatched / 1440).toFixed(1)],
+      ["Arşiv kaydı", number(allAnime.length)]
+    ].map(([label,value]) =>
+      `<div class="stat"><small>${label}</small><strong>${value}</strong></div>`
+    ).join("");
+
+    renderBars("genres", stats.genres, "genre", stats.count);
+    renderBars("formats", stats.formats, "format", stats.count);
+
+    $("content").hidden = false;
+    renderAnime();
+    $("status").textContent = `Veriler yüklendi · ${allAnime.length} anime kaydı`;
+  } catch (error) {
+    $("status").textContent = "";
+    $("error").textContent = "Hata: " + error.message;
+  } finally {
+    $("load").disabled = false;
+  }
+}
+
+function renderBars(target, items, label, total) {
+  const max = Math.max(...items.map(x => x.count), 1);
+  $(target).innerHTML = items.map(item => `
+    <div class="barrow">
+      <div class="barlabel">
+        <span>${item[label]}</span><span>${number(item.count)}</span>
+      </div>
+      <div class="bar"><span style="width:${item.count / max * 100}%"></span></div>
+    </div>
+  `).join("");
+}
+
+function renderAnime() {
+  const status = $("filter").value;
+  const search = $("search").value.toLowerCase();
+
+  const filtered = allAnime.filter(entry => {
+    const title = (entry.media.title.english || entry.media.title.romaji || "").toLowerCase();
+    return (status === "ALL" || entry.status === status) && title.includes(search);
+  });
+
+  $("animeGrid").innerHTML = filtered.map(entry => {
+    const media = entry.media;
+    const title = media.title.english || media.title.romaji || "Unknown";
+    return `
+      <a class="anime" href="${media.siteUrl}" target="_blank" rel="noopener"
+         style="color:inherit;text-decoration:none">
+        <img src="${media.coverImage.large}" loading="lazy" alt="">
+        <div class="anime-info">
+          <div class="anime-title">${escapeHTML(title)}</div>
+          <div class="anime-meta">
+            ${entry.status} · ${entry.progress}/${media.episodes || "?"} bölüm
+            <br><span class="score">Puan: ${entry.score || "—"}</span>
+          </div>
+        </div>
+      </a>`;
+  }).join("");
+
+  if (!filtered.length) {
+    $("animeGrid").innerHTML = "<p>Sonuç bulunamadı.</p>";
+  }
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, c => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+  }[c]));
+}
+
+$("load").addEventListener("click", loadProfile);
+$("username").addEventListener("keydown", e => {
+  if (e.key === "Enter") loadProfile();
+});
+$("filter").addEventListener("change", renderAnime);
+$("search").addEventListener("input", renderAnime);
+
+loadProfile();
+</script>
+</body>
+</html>

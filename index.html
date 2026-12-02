@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#09090d">
+<title>Xerithh — AniList Archive</title>
+<style>
+:root{color-scheme:dark;--bg:#09090d;--panel:#121218;--panel2:#191820;--line:#2b2932;--text:#f2eff4;--muted:#9993a1;--red:#b51f36;--red2:#ed344e}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% -20%,#301019,transparent 48%),var(--bg);color:var(--text);font:15px/1.5 system-ui,sans-serif}
+.wrap{max-width:1160px;margin:auto;padding:25px 18px 60px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:25px}
+.brand{font-weight:900;letter-spacing:.09em;font-size:13px}
+.brand b{color:var(--red2)}
+form{display:flex;gap:8px;width:min(420px,100%)}
+input,select{background:var(--panel);border:1px solid var(--line);border-radius:9px;color:var(--text);padding:11px;min-width:0;font:inherit}
+input{width:100%}
+button{background:var(--red);border:0;border-radius:9px;color:white;padding:10px 17px;font-weight:750;cursor:pointer}
+button:hover{background:var(--red2)}
+button:disabled{opacity:.5}
+.notice{padding:13px;background:#251218;border:1px solid #71303c;border-radius:10px;color:#ffc1cb;margin-bottom:15px}
+.hidden{display:none!important}
+.loading{text-align:center;padding:35px;color:var(--muted)}
+.hero{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:18px;background:linear-gradient(110deg,#21131b,#111117 65%,#29121b);padding:25px;margin-bottom:15px}
+.banner{position:absolute;inset:0;background-position:center;background-size:cover;opacity:.17}
+.heroContent{position:relative;display:flex;align-items:center;gap:18px}
+.avatar{width:82px;height:82px;object-fit:cover;border-radius:15px;border:2px solid #76283a}
+h1{font-size:clamp(25px,4vw,37px);line-height:1.1;margin:0}
+h1 a:hover{color:#ff7083}
+.bio{color:#c6bdc8;white-space:pre-wrap;margin:10px 0 0}
+.meta{display:flex;gap:13px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin-top:10px}
+.metrics{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:15px 0 25px}
+.metric,.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px}
+.metric{padding:14px}
+.metric strong{display:block;font-size:24px}
+.metric span{color:var(--muted);font-size:12px}
+.section{margin-top:27px}
+.sectionHead{display:flex;justify-content:space-between;align-items:end;gap:10px;margin-bottom:12px}
+h2{font-size:17px;margin:0}
+.sectionHead p{font-size:12px;color:var(--muted);margin:3px 0 0}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.panel{padding:16px;min-width:0}
+.panel h3{font-size:14px;margin:0 0 12px}
+.barrow{display:grid;grid-template-columns:105px 1fr 40px;gap:8px;align-items:center;margin:9px 0;font-size:12px}
+.barlabel{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.track{height:8px;background:#302a33;border-radius:20px;overflow:hidden}
+.fill{height:100%;background:linear-gradient(90deg,#79172b,#e43a55);border-radius:20px}
+.barvalue{text-align:right;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{border:1px solid #492632;background:#21151b;color:#edcbd3;border-radius:30px;padding:5px 9px;font-size:12px}
+.favs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+.fav{text-align:center;min-width:0}
+.fav img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:8px}
+.fav span{display:block;font-size:11px;color:#d6d0d9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:5px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tools input{flex:1;min-width:180px}
+.tools select{min-width:135px}
+.listGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.entry{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:8px;min-width:0}
+.cover{width:46px;height:65px;object-fit:cover;border-radius:6px;flex:0 0 46px;background:#25212a}
+.entryInfo{min-width:0;flex:1}
+.entryTitle{font-size:13px;font-weight:750;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.entryTitle:hover{color:#ff7184}
+.entryMeta{font-size:11px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;margin-top:5px}
+.score{color:#f2c56d;font-weight:800}
+.pill{font-size:11px;border:1px solid #59303a;color:#ff9cac;background:#25151b;padding:5px 9px;border-radius:30px}
+.listGroup{border:1px solid var(--line);border-radius:13px;overflow:hidden;background:#101016}
+.groupHead{display:flex;justify-content:space-between;padding:12px 14px;background:#19151c;cursor:pointer}
+.groupHead strong{font-size:13px}
+.groupHead span{font-size:12px;color:var(--muted)}
+.groupBody{padding:10px}
+.empty{padding:16px;text-align:center;color:var(--muted);font-size:13px}
+.footer{text-align:center;color:#6f6975;font-size:12px;margin-top:35px}
+@media(max-width:740px){
+ .wrap{padding:17px 12px 45px}
+ .top{align-items:flex-start;flex-direction:column}
+ form{width:100%}
+ .metrics{grid-template-columns:repeat(2,1fr)}
+ .metric:last-child{grid-column:span 2}
+ .grid2{grid-template-columns:1fr}
+ .listGrid{grid-template-columns:1fr}
+ .favs{grid-template-columns:repeat(3,1fr)}
+ .avatar{width:68px;height:68px}
+ .hero{padding:18px}
+ .barrow{grid-template-columns:85px 1fr 35px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+ <div class="brand">XERITHH <b>///</b> ANILIST ARCHIVE</div>
+ <form id="profileForm">
+  <input id="usernameInput" value="Xerithh" placeholder="AniList kullanıcı adı">
+  <button id="loadBtn">Yükle</button>
+ </form>
+</header>
+
+<div id="message" class="notice hidden"></div>
+<div id="loading" class="loading">AniList profili yükleniyor...</div>
+
+<main id="app" class="hidden">
+
+<section class="hero">
+ <div class="banner" id="banner"></div>
+ <div class="heroContent">
+  <img class="avatar" id="avatar" alt="Avatar">
+  <div>
+   <h1><a id="profileLink" target="_blank" rel="noopener"></a></h1>
+   <div class="meta">
+    <span id="userId"></span>
+    <span id="joined"></span>
+    <span id="updated"></span>
+   </div>
+   <p class="bio" id="bio"></p>
+  </div>
+ </div>
+</section>
+
+<section class="metrics" id="metrics"></section>
+
+<section class="section">
+ <div class="sectionHead">
+  <div><h2>İSTATİSTİKLER</h2><p>AniList kullanıcı istatistikleri</p></div>
+ </div>
+ <div class="grid2">
+  <div class="panel"><h3>Liste durumları</h3><div id="statusBars"></div></div>
+  <div class="panel"><h3>Puan dağılımı</h3><div id="scoreBars"></div></div>
+  <div class="panel"><h3>Favori türler</h3><div id="genreBars"></div></div>
+  <div class="panel"><h3>Formatlar</h3><div id="formatBars"></div></div>
+  <div class="panel"><h3>Yayın yılları</h3><div id="yearBars"></div></div>
+  <div class="panel"><h3>Favori etiketler</h3><div id="tagChips"></div></div>
+  <div class="panel"><h3>Favori stüdyolar</h3><div id="studioChips"></div></div>
+  <div class="panel"><h3>Favori personel</h3><div id="staffChips"></div></div>
+ </div>
+</section>
+
+<section class="section">
+ <div class="sectionHead"><div><h2>FAVORİLER</h2><p>Profilde işaretlenmiş favoriler</p></div></div>
+ <div class="grid2">
+  <div class="panel"><h3>Animeler</h3><div class="favs" id="favAnime"></div></div>
+  <div class="panel"><h3>Karakterler</h3><div class="favs" id="favCharacters"></div></div>
+ </div>
+ <div class="panel" style="margin-top:10px"><h3>Stüdyolar</h3><div class="chips" id="favStudios"></div></div>
+</section>
+
+<section class="section">
+ <div class="sectionHead">
+  <div><h2>ANİME ARŞİVİ</h2><p id="archiveSummary">Kullanıcının anime listesi</p></div>
+  <span class="pill" id="archiveCount">0 kayıt</span>
+ </div>
+ <div class="tools">
+  <input id="filterText" placeholder="Anime ara...">
+  <select id="statusFilter">
+   <option value="ALL">Tüm durumlar</option>
+   <option value="CURRENT">İzleniyor</option>
+   <option value="PLANNING">İzlenecek</option>
+   <option value="COMPLETED">Tamamlandı</option>
+   <option value="PAUSED">Beklemede</option>
+   <option value="DROPPED">Bırakıldı</option>
+   <option value="REPEATING">Tekrar izleniyor</option>
+  </select>
+  <select id="sortFilter">
+   <option value="title">İsme göre</option>
+   <option value="score">Puana göre</option>
+   <option value="updated">Son güncellenen</option>
+   <option value="progress">İlerlemeye göre</option>
+  </select>
+ </div>
+ <div class="listGrid" id="archive"></div>
+</section>
+
+<section class="section" id="customSection">
+ <div class="sectionHead"><div><h2>ÖZEL LİSTELER</h2><p>Kullanıcının kendisinin oluşturduğu listeler</p></div></div>
+ <div id="customLists" style="display:grid;gap:11px"></div>
+</section>
+
+<section class="section" id="rewatchSection">
+ <div class="sectionHead">
+  <div><h2>REWATCH / TEKRAR İZLENENLER</h2><p>REPEATING durumundaki yapımlar</p></div>
+  <span class="pill" id="rewatchCount">0 kayıt</span>
+ </div>
+ <div class="listGrid" id="rewatch"></div>
+</section>
+
+</main>
+<footer class="footer">Unofficial AniList profile archive · Powered by AniList GraphQL</footer>
+</div>
+
+<script>
+const API = "https://graphql.anilist.co";
+const DEFAULT_USER = "Xerithh";
+
+const QUERY = `
+query Archive($name: String) {
+ User(name: $name) {
+  id
+  name
+  about
+  avatar { large medium }
+  bannerImage
+  siteUrl
+  createdAt
+  updatedAt
+
+  statistics {
+   anime {
+    count
+    meanScore
+    standardDeviation
+    minutesWatched
+    episodesWatched
+
+    statuses { status count meanScore minutesWatched }
+    scores { score count }
+    genres { genre count meanScore minutesWatched }
+    formats { format count }
+    releaseYears { releaseYear count }
+    tags { tag { name } count }
+    studios { studio { id name } count }
+    staff { staff { id name { full } } count }
+    voiceActors { voiceActor { id name { full } } count }
+   }
+  }
+
+  stats {
+   favouredGenres { genre amount meanScore timeWatched }
+   favouredTags { tag { name } amount meanScore timeWatched }
+   favouredStaff { staff { id name { full } } amount meanScore timeWatched }
+   favouredActors { staff { id name { full } } amount meanScore timeWatched }
+   favouredStudios { studio { id name } amount meanScore timeWatched }
+   favouredYears { year amount meanScore }
+   favouredFormats { format amount }
+  }
+
+  favourites {
+   anime(page: 1, perPage: 10) {
+    nodes { id title { userPreferred } coverImage { medium } siteUrl }
+   }
+   characters(page: 1, perPage: 10) {
+    nodes { id name { full } image { medium } siteUrl }
+   }
+   studios(page: 1, perPage: 12) {
+    nodes { id name siteUrl }
+   }
+  }
+ }
+
+ MediaListCollection(userName: $name, type: ANIME, perChunk: 500) {
+  hasNextChunk
+  lists {
+   name
+   isCustomList
+   isSplitCompletedList
+   status
+   entries {
+    id
+    status
+    score
+    progress
+    progressVolumes
+    repeat
+    priority
+    private
+    notes
+    hiddenFromStatusLists
+    startedAt { year month day }
+    completedAt { year month day }
+    updatedAt
+    createdAt
+    media {
+     id
+     title { romaji english native userPreferred }
+     format
+     status
+     episodes
+     duration
+     seasonYear
+     startDate { year }
+     coverImage { medium }
+     genres
+     averageScore
+     siteUrl
+    }
+   }
+  }
+ }
+}`;
+
+const $ = id => document.getElementById(id);
+
+const STATUS = {
+ CURRENT:"İzleniyor",
+ PLANNING:"İzlenecek",
+ COMPLETED:"Tamamlandı",
+ PAUSED:"Beklemede",
+ DROPPED:"Bırakıldı",
+ REPEATING:"Tekrar izleniyor"
+};
+
+const FORMATS = {
+ TV:"TV",
+ TV_SHORT:"TV Short",
+ MOVIE:"Film",
+ OVA:"OVA",
+ ONA:"ONA",
+ SPECIAL:"Özel",
+ MUSIC:"Müzik"
+};
+
+let allEntries = [];
+let allGroups = [];
+
+const number = n => Number(n || 0).toLocaleString("tr-TR");
+
+const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, c => ({
+ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+})[c]);
+
+const titleOf = media =>
+ media?.title?.userPreferred ||
+ media?.title?.english ||
+ media?.title?.romaji ||
+ media?.title?.native ||
+ "Başlıksız anime";
+
+function dateFromUnix(timestamp) {
+ if (!timestamp) return "";
+ return new Date(timestamp * 1000).toLocaleDateString("tr-TR", {
+  month:"short", year:"numeric"
+ });
+}
+
+function message(text) {
+ const el = $("message");
+ el.textContent = text;
+ el.classList.remove("hidden");
+}
+
+function hideMessage() {
+ $("message").classList.add("hidden");
+}
+
+function barRows(items, labelKey, valueKey, limit=10) {
+ if (!items?.length) return '<div class="empty">Veri bulunamadı.</div>';
+
+ const rows = items.slice(0, limit);
+ const max = Math.max(1, ...rows.map(x => Number(x[valueKey] || 0)));
+
+ return rows.map(x => `
+  <div class="barrow">
+   <div class="barlabel" title="${escapeHTML(x[labelKey])}">${escapeHTML(x[labelKey] ?? "Bilinmiyor")}</div>
+   <div class="track"><div class="fill" style="width:${Math.max(1, Number(x[valueKey] || 0) / max * 100)}%"></div></div>
+   <div class="barvalue">${number(x[valueKey])}</div>
+  </div>
+ `).join("");
+}
+
+function uniqueEntries(groups) {
+ const map = new Map();
+
+ for (const group of groups || []) {
+  for (const entry of group.entries || []) {
+   if (!entry?.media) continue;
+
+   if (!map.has(entry.id)) {
+    map.set(entry.id, {
+     ...entry,
+     groupNames:[],
+     customGroupNames:[]
+    });
+   }
+
+   const item = map.get(entry.id);
+
+   if (group.name && !item.groupNames.includes(group.name)) {
+    item.groupNames.push(group.name);
+   }
+
+   if (group.isCustomList && group.name && !item.customGroupNames.includes(group.name)) {
+    item.customGroupNames.push(group.name);
+   }
+
+   if (group.status && !item.status) {
+    item.status = group.status;
+   }
+  }
+ }
+
+ return [...map.values()];
+}
+
+function renderMetrics(stats, entries) {
+ const completed = entries.filter(x => x.status === "COMPLETED").length;
+ const minutes = stats.minutesWatched || 0;
+
+ const data = [
+  ["Anime kaydı", stats.count ?? entries.length],
+  ["İzlenen bölüm", stats.episodesWatched || 0],
+  ["İzleme süresi", `${(minutes / 60).toLocaleString("tr-TR",{maximumFractionDigits:1})} saat`],
+  ["Ortalama puan", `${Number(stats.meanScore || 0).toFixed(2)}/100`],
+  ["Tamamlanan", completed]
+ ];
+
+ $("metrics").innerHTML = data.map(([label,value]) => `
+  <div class="metric">
+   <strong>${typeof value === "number" ? number(value) : escapeHTML(value)}</strong>
+   <span>${label}</span>
+  </div>
+ `).join("");
+}
+
+function renderStats(user) {
+ const stats = user.statistics?.anime || {};
+ const legacy = user.stats || {};
+
+ $("statusBars").innerHTML = barRows(
+  (stats.statuses || []).map(x => ({
+   label:STATUS[x.status] || x.status,
+   value:x.count
+  })),
+  "label","value"
+ );
+
+ $("scoreBars").innerHTML = barRows(
+  (stats.scores || []).map(x => ({
+   label:`${x.score}/100`,
+   value:x.count
+  })).sort((a,b) => Number(a.label) - Number(b.label)),
+  "label","value",20
+ );
+
+ const genres = legacy.favouredGenres?.length
+  ? legacy.favouredGenres.map(x => ({label:x.genre,value:x.amount}))
+  : (stats.genres || []).map(x => ({label:x.genre,value:x.count}));
+
+ $("genreBars").innerHTML = barRows(genres,"label","value");
+
+ const formats = legacy.favouredFormats?.length
+  ? legacy.favouredFormats.map(x => ({label:FORMATS[x.format] || x.format,value:x.amount}))
+  : (stats.formats || []).map(x => ({label:FORMATS[x.format] || x.format,value:x.count}));
+
+ $("formatBars").innerHTML = barRows(formats,"label","value");
+
+ const years = legacy.favouredYears?.length
+  ? legacy.favouredYears.map(x => ({label:x.year,value:x.amount}))
+  : (stats.releaseYears || []).map(x => ({label:x.releaseYear,value:x.count}));
+
+ $("yearBars").innerHTML = barRows(years,"label","value");
+
+ const tags = legacy.favouredTags || stats.tags || [];
+ $("tagChips").innerHTML = tags.length
+  ? `<div class="chips">${tags.slice(0,25).map(x => `
+    <span class="chip">${escapeHTML(x.tag?.name || "Etiket")} · ${number(x.amount ?? x.count)}</span>
+   `).join("")}</div>`
+  : '<div class="empty">Etiket verisi yok.</div>';
+
+ const studios = legacy.favouredStudios || [];
+ $("studioChips").innerHTML = studios.length
+  ? `<div class="chips">${studios.slice(0,20).map(x => `
+    <span class="chip">${escapeHTML(x.studio?.name || "Stüdyo")} · ${number(x.amount)}</span>
+   `).join("")}</div>`
+  : '<div class="empty">Stüdyo istatistiği yok.</div>';
+
+ const staff = legacy.favouredStaff || legacy.favouredActors || [];
+ $("staffChips").innerHTML = staff.length
+  ? `<div class="chips">${staff.slice(0,20).map(x => `
+    <span class="chip">${escapeHTML(x.staff?.name?.full || "Personel")} · ${number(x.amount)}</span>
+   `).join("")}</div>`
+  : '<div class="empty">Personel istatistiği yok.</div>';
+}
+
+function renderFavourites(favs) {
+ function cards(nodes, getName, getImage, getUrl) {
+  if (!nodes?.length) return '<div class="empty">Favori bulunmuyor.</div>';
+
+  return nodes.map(item => `
+   <a class="fav" href="${escapeHTML(getUrl(item) || "#")}" target="_blank" rel="noopener">
+    <img loading="lazy" src="${escapeHTML(getImage(item) || "")}" alt="">
+    <span>${escapeHTML(getName(item))}</span>
+   </a>
+  `).join("");
+ }
+
+ $("favAnime").innerHTML = cards(
+  favs.anime?.nodes,
+  x => x.title?.userPreferred || "Anime",
+  x => x.coverImage?.medium,
+  x => x.siteUrl
+ );
+
+ $("favCharacters").innerHTML = cards(
+  favs.characters?.nodes,
+  x => x.name?.full || "Karakter",
+  x => x.image?.medium,
+  x => x.siteUrl
+ );
+
+ const studios = favs.studios?.nodes || [];
+
+ $("favStudios").innerHTML = studios.length
+  ? studios.map(x => `
+    <a class="chip" href="${escapeHTML(x.siteUrl || "#")}" target="_blank" rel="noopener">${escapeHTML(x.name)}</a>
+   `).join("")
+  : '<span class="empty">Favori stüdyo bulunmuyor.</span>';
+}
+
+function entryCard(entry) {
+ const media = entry.media || {};
+ const title = titleOf(media);
+ const cover = media.coverImage?.medium || "";
+ const progress = media.episodes
+  ? `${entry.progress || 0}/${media.episodes} bölüm`
+  : `${entry.progress || 0} bölüm`;
+
+ const score = Number(entry.score || 0) > 0
+  ? `<span class="score">${Number(entry.score).toFixed(1)}</span>`
+  : "";
+
+ return `
+  <article class="entry">
+   <img class="cover" loading="lazy" src="${escapeHTML(cover)}" alt="">
+   <div class="entryInfo">
+    <a class="entryTitle" href="${escapeHTML(media.siteUrl || `https://anilist.co/anime/${media.id}`)}" target="_blank" rel="noopener">${escapeHTML(title)}</a>
+    <div class="entryMeta">
+     <span>${escapeHTML(FORMATS[media.format] || media.format || "")}</span>
+     <span>${escapeHTML(STATUS[entry.status] || entry.status || "")}</span>
+     <span>${escapeHTML(progress)}</span>
+     ${score ? `<span>${score}</span>` : ""}
+     ${entry.repeat ? `<span>↻ ${number(entry.repeat)}</span>` : ""}
+    </div>
+   </div>
+  </article>
+ `;
+}
+
+function renderArchive() {
+ const text = $("filterText").value.trim().toLocaleLowerCase("tr");
+ const status = $("statusFilter").value;
+ const sort = $("sortFilter").value;
+
+ let entries = allEntries.filter(entry => {
+  const matchesStatus = status === "ALL" || entry.status === status;
+  const matchesText = !text || titleOf(entry.media).toLocaleLowerCase("tr").includes(text);
+  return matchesStatus && matchesText;
+ });
+
+ entries.sort((a,b) => {
+  if (sort === "score") return (b.score || 0) - (a.score || 0);
+  if (sort === "updated") return (b.updatedAt || 0) - (a.updatedAt || 0);
+  if (sort === "progress") return (b.progress || 0) - (a.progress || 0);
+  return titleOf(a.media).localeCompare(titleOf(b.media),"tr");
+ });
+
+ $("archiveCount").textContent = `${number(entries.length)} kayıt`;
+
+ $("archive").innerHTML = entries.length
+  ? entries.map(entryCard).join("")
+  : '<div class="empty">Eşleşen anime bulunamadı.</div>';
+}
+
+function renderCustomLists(groups) {
+ const customs = groups.filter(group => group.isCustomList);
+
+ $("customSection").classList.toggle("hidden", customs.length === 0);
+
+ $("customLists").innerHTML = customs.length
+  ? customs.map((group,index) => `
+    <section class="listGroup">
+     <div class="groupHead" data-toggle="custom-${index}">
+      <strong>${escapeHTML(group.name)}</strong>
+      <span>${number(group.entries?.length || 0)} anime　⌄</span>
+     </div>
+     <div class="groupBody" id="custom-${index}">
+      <div class="listGrid">
+       ${(group.entries || []).map(entryCard).join("") || '<div class="empty">Liste boş.</div>'}
+      </div>
+     </div>
+    </section>
+   `).join("")
+  : '<div class="empty">Özel liste bulunamadı.</div>';
+
+ document.querySelectorAll("[data-toggle]").forEach(element => {
+  element.addEventListener("click", () => {
+   const body = $(element.dataset.toggle);
+   body.hidden = !body.hidden;
+  });
+ });
+}
+
+function renderRewatch(entries) {
+ const repeating = entries.filter(entry => entry.status === "REPEATING");
+
+ $("rewatchCount").textContent = `${number(repeating.length)} kayıt`;
+
+ $("rewatch").innerHTML = repeating.length
+  ? repeating.sort((a,b) => titleOf(a.media).localeCompare(titleOf(b.media),"tr")).map(entryCard).join("")
+  : '<div class="empty">REPEATING durumunda anime bulunamadı.</div>';
+}
+
+function renderProfile(user, collection) {
+ const groups = collection.lists || [];
+ const stats = user.statistics?.anime || {};
+
+ allGroups = groups;
+ allEntries = uniqueEntries(groups);
+
+ $("avatar").src = user.avatar?.large || user.avatar?.medium || "";
+ $("profileLink").textContent = user.name;
+ $("profileLink").href = user.siteUrl || `https://anilist.co/user/${encodeURIComponent(user.name)}`;
+ $("userId").textContent = `ID ${user.id}`;
+ $("joined").textContent = user.createdAt ? `Katılım: ${dateFromUnix(user.createdAt)}` : "";
+ $("updated").textContent = user.updatedAt ? `Güncelleme: ${dateFromUnix(user.updatedAt)}` : "";
+ $("bio").textContent = user.about || "";
+
+ $("banner").style.backgroundImage = user.bannerImage
+  ? `url("${user.bannerImage}")`
+  : "";
+
+ renderMetrics(stats,allEntries);
+ renderStats(user);
+ renderFavourites(user.favourites || {});
+ renderArchive();
+ renderCustomLists(groups);
+ renderRewatch(allEntries);
+
+ $("archiveSummary").textContent =
+  `${number(allEntries.length)} benzersiz anime · ${groups.length} liste grubu`;
+
+ if (collection.hasNextChunk) {
+  $("archiveSummary").textContent += " · Not: API ek liste bölümü olduğunu bildirdi.";
+ }
+
+ $("app").classList.remove("hidden");
+}
+
+async function loadProfile(name) {
+ hideMessage();
+
+ $("loading").classList.remove("hidden");
+ $("app").classList.add("hidden");
+ $("loadBtn").disabled = true;
+
+ try {
+  const response = await fetch(API,{
+   method:"POST",
+   headers:{
+    "Content-Type":"application/json",
+    "Accept":"application/json"
+   },
+   body:JSON.stringify({
+    query:QUERY,
+    variables:{name}
+   })
+  });
+
+  const payload = await response.json();
+
+  if (!response.ok || payload.errors?.length) {
+   const details = (payload.errors || [])
+    .map(error => error.message)
+    .join(" | ") || `HTTP ${response.status}`;
+
+   throw new Error(details);
+  }
+
+  if (!payload.data?.User) {
+   throw new Error(`"${name}" adlı kullanıcı bulunamadı.`);
+  }
+
+  if (!payload.data?.MediaListCollection) {
+   throw new Error("Anime listesi alınamadı. Liste gizlilik ayarlarını kontrol et.");
+  }
+
+  renderProfile(payload.data.User,payload.data.MediaListCollection);
+  $("usernameInput").value = payload.data.User.name;
+
+ } catch (error) {
+  message(`Yükleme hatası: ${error.message}`);
+ } finally {
+  $("loading").classList.add("hidden");
+  $("loadBtn").disabled = false;
+ }
+}
+
+$("profileForm").addEventListener("submit",event => {
+ event.preventDefault();
+ const username = $("usernameInput").value.trim();
+ if (username) loadProfile(username);
+});
+
+$("filterText").addEventListener("input",renderArchive);
+$("statusFilter").addEventListener("change",renderArchive);
+$("sortFilter").addEventListener("change",renderArchive);
+
+loadProfile(DEFAULT_USER);
+</script>
+</body>
+  </html>
